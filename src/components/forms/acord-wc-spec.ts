@@ -89,6 +89,12 @@ export const COVERAGE_OTHER: TextDef = {
   label: "Any other coverage or deductible type you need",
   max: 60,
 };
+// The ACORD 130 "Other coverage" description box holds 11 characters; the mapper reads this key.
+export const COVERAGE_OTHER_DESCRIPTION: TextDef = {
+  name: "wcCoverageOtherDescription",
+  label: "Short label for the form, 11 characters or fewer",
+  max: 11,
+};
 
 // ---- Payroll by class (rows 1..5; the existing classCode1..5 inputs hold the codes) -----------
 export const classFields = (n: number): TextDef[] => [
