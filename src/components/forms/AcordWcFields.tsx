@@ -5,7 +5,6 @@ import {
   CLASS_ROWS,
   CONTACTS,
   COVERAGE_OPTIONS,
-  COVERAGE_OTHER,
   COVERAGE_OTHER_DESCRIPTION,
   EL_FIELDS,
   EL_LIMITS,
@@ -51,7 +50,6 @@ const Group = ({ title, note, children, borderClass = "border-adobe" }: { title:
 
 export function AcordWcFields({ inputClass, labelClass, mutedTextClass = "text-mocha", borderClass = "border-adobe" }: Classes) {
   const [wfh, setWfh] = useState("");
-  const [otherCov, setOtherCov] = useState("");
   const [ans, setAns] = useState<Record<string, string>>({});
   const setYN = (name: string, value: string) => setAns((p) => ({ ...p, [name]: value }));
 
@@ -137,12 +135,8 @@ export function AcordWcFields({ inputClass, labelClass, mutedTextClass = "text-m
         )}
         {COVERAGE_OPTIONS.map((q) => yesNo(q.name, q.label, false))}
         <div>
-          <label htmlFor={`acord-${COVERAGE_OTHER.name}`} className={labelClass}>{COVERAGE_OTHER.label}</label>
-          <input id={`acord-${COVERAGE_OTHER.name}`} name={COVERAGE_OTHER.name} type="text" maxLength={COVERAGE_OTHER.max} autoComplete="off" onChange={(e) => setOtherCov(e.target.value)} className={inputClass} />
-        </div>
-        <div>
           <label htmlFor={`acord-${COVERAGE_OTHER_DESCRIPTION.name}`} className={labelClass}>{COVERAGE_OTHER_DESCRIPTION.label}</label>
-          <input id={`acord-${COVERAGE_OTHER_DESCRIPTION.name}`} name={COVERAGE_OTHER_DESCRIPTION.name} type="text" maxLength={COVERAGE_OTHER_DESCRIPTION.max} required={otherCov.trim() !== ""} autoComplete="off" className={inputClass} />
+          <input id={`acord-${COVERAGE_OTHER_DESCRIPTION.name}`} name={COVERAGE_OTHER_DESCRIPTION.name} type="text" maxLength={COVERAGE_OTHER_DESCRIPTION.max} autoComplete="off" className={inputClass} />
         </div>
       </Group>
 

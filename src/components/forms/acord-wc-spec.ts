@@ -84,6 +84,7 @@ export const COVERAGE_OPTIONS: QuestionDef[] = [
   { name: "wcCoverageForeign", label: "Do you need foreign coverage?" },
   { name: "wcCoverageManagedCare", label: "Do you want a managed care option?" },
 ];
+// NOTE: wcCoverageOther is no longer rendered (the mapper rejects both keys filled); name stays in public/__forms.html only.
 export const COVERAGE_OTHER: TextDef = {
   name: "wcCoverageOther",
   label: "Any other coverage or deductible type you need",
