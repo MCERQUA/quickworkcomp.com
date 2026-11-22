@@ -141,6 +141,7 @@ export const UW_QUESTIONS: QuestionDef[] = [
   { name: "uwHazardousMaterial", label: "Do past, present or discontinued operations involve storing, treating, discharging, applying, disposing of or transporting hazardous material?" },
   { name: "uwUndergroundOr15Ft", label: "Is any work performed underground or above 15 feet?" },
   { name: "uwOverWater", label: "Is work performed on barges, vessels, docks or bridges over water?" },
+  { name: "uwSubletNoCerts", label: "Is any work sublet without certificates of insurance?" },
   { name: "uwOtherBusiness", label: "Are you engaged in any other type of business?" },
   { name: "uwSafetyProgram", label: "Is a written safety program in operation?" },
   { name: "uwGroupTransportation", label: "Is any group transportation provided?" },
@@ -156,6 +157,7 @@ export const UW_QUESTIONS: QuestionDef[] = [
   { name: "uwWorkForOtherBusinesses", label: "Do any employees perform work for other businesses or subsidiaries?" },
   { name: "uwLeasedEmployees", label: "Do you lease employees to or from other employers?" },
   { name: "uwWorkFromHome", label: "Do employees predominantly work from home?" },
+  { name: "uwDeclinedCancelled", label: "Has any policy or coverage been declined, cancelled or non-renewed in the past 3 years?" },
   { name: "uwTaxLiensBankruptcy", label: "Any tax liens or bankruptcy in the past 5 years?" },
   { name: "uwUnpaidWcPremium", label: "Any undisputed and unpaid workers compensation premium due from you or any commonly owned or managed business?" },
 ];
@@ -167,6 +169,22 @@ export const WORK_FROM_HOME_COUNT: TextDef = {
   inputMode: "numeric",
   max: 6,
 };
+
+export const TRAVEL_STATES: TextDef = {
+  name: "travelStates",
+  label: "Which other states do employees travel to or work in?",
+  placeholder: "NM, TX",
+  max: 40,
+};
+export const PRIOR_PREMIUM: TextDef = {
+  name: "priorPremium",
+  label: "Annual premium on your current or most recent policy ($)",
+  placeholder: "$",
+  inputMode: "decimal",
+  max: 16,
+};
+// Hidden mirror of uwWorkFromHomeCount under the name the ACORD 130 mapper reads (add-only; the original name stays).
+export const WFH_MIRROR = "workFromHomeCount";
 
 // ---- Every NEW field name (for __forms.html) --------------------------------------------------
 export function allNewFieldNames(): string[] {
@@ -189,7 +207,7 @@ export function allNewFieldNames(): string[] {
   }
   names.push("ownerName1"); // hidden mirror of row 1's ownerNames (OwnersFieldset)
   UW_QUESTIONS.forEach((q) => names.push(q.name, explanationName(q.name)));
-  names.push(WORK_FROM_HOME_COUNT.name);
+  names.push(WORK_FROM_HOME_COUNT.name, WFH_MIRROR, TRAVEL_STATES.name, PRIOR_PREMIUM.name, "ynExplain_usesSubcontractors");
   return names;
 }
 

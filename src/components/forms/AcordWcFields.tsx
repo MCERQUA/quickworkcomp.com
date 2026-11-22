@@ -12,7 +12,10 @@ import {
   EXPLANATION_MAX,
   IDENTIFICATION,
   POLICY_DATES,
+  PRIOR_PREMIUM,
   PRIOR_ROWS,
+  TRAVEL_STATES,
+  WFH_MIRROR,
   UW_QUESTIONS,
   WORK_FROM_HOME_COUNT,
   WORK_STATES,
@@ -46,6 +49,7 @@ const Group = ({ title, note, children, borderClass = "border-adobe" }: { title:
 );
 
 export function AcordWcFields({ inputClass, labelClass, mutedTextClass = "text-mocha", borderClass = "border-adobe" }: Classes) {
+  const [wfh, setWfh] = useState("");
   const [ans, setAns] = useState<Record<string, string>>({});
   const setYN = (name: string, value: string) => setAns((p) => ({ ...p, [name]: value }));
 
@@ -147,6 +151,7 @@ export function AcordWcFields({ inputClass, labelClass, mutedTextClass = "text-m
 
       <Group title="Experience mod and past coverage" note="Carrier name, premium and claims for earlier policy years (the most recent year is covered in Current or prior coverage and Loss history above). Enter 0 if there were no claims. Do not include policy numbers or claimant names." borderClass={borderClass}>
         {text(EXPERIENCE)}
+        {text(PRIOR_PREMIUM)}
         {text(PRIOR_YEAR1_YEAR)}
         {Array.from({ length: PRIOR_ROWS - 1 }, (_, i) => i + 2).map((n) => (
           <details key={n} className={`rounded-xl border ${borderClass} px-4 py-3`}>
@@ -164,7 +169,14 @@ export function AcordWcFields({ inputClass, labelClass, mutedTextClass = "text-m
         {UW_QUESTIONS.map((q) => (
           <div key={q.name} className="space-y-3">
             {yesNo(q.name, q.label)}
-            {q.name === "uwWorkFromHome" && ans[q.name] === "Yes" && text(WORK_FROM_HOME_COUNT)}
+            {q.name === "uwTravelOutOfState" && ans[q.name] === "Yes" && text(TRAVEL_STATES)}
+            {q.name === "uwWorkFromHome" && ans[q.name] === "Yes" && (
+              <div>
+                <label htmlFor={`acord-${WORK_FROM_HOME_COUNT.name}`} className={labelClass}>{WORK_FROM_HOME_COUNT.label}</label>
+                <input id={`acord-${WORK_FROM_HOME_COUNT.name}`} name={WORK_FROM_HOME_COUNT.name} type="text" inputMode="numeric" maxLength={WORK_FROM_HOME_COUNT.max} autoComplete="off" onChange={(e) => setWfh(e.target.value)} className={inputClass} />
+                <input type="hidden" name={WFH_MIRROR} value={wfh} />
+              </div>
+            )}
           </div>
         ))}
       </Group>
