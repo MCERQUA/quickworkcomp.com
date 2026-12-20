@@ -28,7 +28,8 @@ import {
 
 // ACORD 130 intake additions for /quote. Every control is a real named, UNCONTROLLED input (or a
 // controlled radio) so the page's FormData(form) picks it up; collapsed <details> keep their inputs
-// in the DOM, so nothing is lost when a section is closed. All fields here are OPTIONAL.
+// in the DOM, so nothing is lost when a section is closed. All fields here are OPTIONAL, except the 23 Yes or No
+// groups under Operations and exposures (required since package 2044).
 // See acord-wc-spec.ts for the rules.
 
 interface Classes {
@@ -38,10 +39,11 @@ interface Classes {
   borderClass?: string;
 }
 
-const Group = ({ title, note, children, borderClass = "border-adobe" }: { title: string; note?: string; children: React.ReactNode; borderClass?: string }) => (
-  <details className={`rounded-xl border ${borderClass} px-4 py-3`}>
+const Group = ({ title, note, children, borderClass = "border-adobe", required = false }: { title: string; note?: string; children: React.ReactNode; borderClass?: string; required?: boolean }) => (
+  <details open={required || undefined} className={`rounded-xl border ${borderClass} px-4 py-3`}>
     <summary className="cursor-pointer min-h-[44px] flex items-center font-heading font-bold text-sm uppercase tracking-wider">
-      {title} <span className="ml-2 text-xs font-normal normal-case opacity-70">(optional)</span>
+      {title}{" "}
+      {!required && <span className="ml-2 text-xs font-normal normal-case opacity-70">(optional)</span>}
     </summary>
     {note && <p className="text-xs opacity-70 mt-1">{note}</p>}
     <div className="space-y-4 pt-4">{children}</div>
@@ -51,6 +53,7 @@ const Group = ({ title, note, children, borderClass = "border-adobe" }: { title:
 export function AcordWcFields({ inputClass, labelClass, mutedTextClass = "text-mocha", borderClass = "border-adobe" }: Classes) {
   const [wfh, setWfh] = useState("");
   const [ans, setAns] = useState<Record<string, string>>({});
+  const [attempted, setAttempted] = useState(false);
   const setYN = (name: string, value: string) => setAns((p) => ({ ...p, [name]: value }));
 
   const text = (d: TextDef, key?: string) => (
@@ -70,18 +73,37 @@ export function AcordWcFields({ inputClass, labelClass, mutedTextClass = "text-m
   );
 
   const radioWrap = `inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border ${borderClass} px-4 py-2 text-sm font-semibold`;
-  const yesNo = (name: string, label: string, gated = true, required = true) => (
+  const yesNo = (name: string, label: string, gated = true, required = false) => (
     <fieldset key={name} className="space-y-2">
       <legend className={labelClass}>{label}</legend>
       <div className="flex flex-wrap gap-3" role="radiogroup" aria-label={label}>
         {["Yes", "No"].map((o) => (
           <label key={o} className={radioWrap}>
-            <input type="radio" name={name} value={o} checked={ans[name] === o} onChange={() => setYN(name, o)} required={required} className="h-5 w-5 accent-current" />
+            <input
+              type="radio"
+              name={name}
+              value={o}
+              checked={ans[name] === o}
+              onChange={() => setYN(name, o)}
+              onInvalid={
+                required
+                  ? (ev) => {
+                      setAttempted(true);
+                      const section = ev.currentTarget.closest("details");
+                      if (section) section.open = true;
+                    }
+                  : undefined
+              }
+              required={required}
+              className="h-5 w-5 accent-current"
+            />
             {o}
           </label>
         ))}
       </div>
-      {!required && <p className="text-xs text-mocha">Please answer Yes or No.</p>}
+      {required && attempted && !ans[name] && (
+        <p className="text-xs text-mocha">Please answer Yes or No.</p>
+      )}
       {gated && ans[name] === "Yes" && (
         <div>
           <label htmlFor={`acord-${explanationName(name)}`} className={labelClass}>Please explain (short answer)</label>
@@ -104,7 +126,7 @@ export function AcordWcFields({ inputClass, labelClass, mutedTextClass = "text-m
       <div>
         <h3 className="font-heading font-bold text-sm uppercase tracking-wider">More for your application</h3>
         <p className="text-xs opacity-70 mt-0.5">
-          Everything in these sections is optional. The more you fill in, the fewer follow-up questions we need. Never enter a Social Security Number, driver license number or policy number anywhere on this form.
+          The Yes or No questions under Operations and exposures are required. Everything else is optional: the more you fill in, the fewer follow-up questions we need. Never enter a Social Security Number, driver license number or policy number anywhere on this form.
         </p>
       </div>
 
@@ -134,7 +156,7 @@ export function AcordWcFields({ inputClass, labelClass, mutedTextClass = "text-m
             ))}
           </>,
         )}
-        {COVERAGE_OPTIONS.map((q) => yesNo(q.name, q.label, false, false))}
+        {COVERAGE_OPTIONS.map((q) => yesNo(q.name, q.label, false))}
         <div>
           <label htmlFor={`acord-${COVERAGE_OTHER_DESCRIPTION.name}`} className={labelClass}>{COVERAGE_OTHER_DESCRIPTION.label}</label>
           <input id={`acord-${COVERAGE_OTHER_DESCRIPTION.name}`} name={COVERAGE_OTHER_DESCRIPTION.name} type="text" maxLength={COVERAGE_OTHER_DESCRIPTION.max} autoComplete="off" className={inputClass} />
@@ -169,10 +191,10 @@ export function AcordWcFields({ inputClass, labelClass, mutedTextClass = "text-m
         ))}
       </Group>
 
-      <Group title="Operations and exposures" note="Yes or No. If you answer Yes, add a one-line explanation." borderClass={borderClass}>
+      <Group title="Operations and exposures" required note="Answer each one, Yes or No. If you answer Yes, add a one-line explanation." borderClass={borderClass}>
         {UW_QUESTIONS.map((q) => (
           <div key={q.name} className="space-y-3">
-            {yesNo(q.name, q.label)}
+            {yesNo(q.name, q.label, true, true)}
             {q.name === "uwTravelOutOfState" && ans[q.name] === "Yes" && text(TRAVEL_STATES)}
             {q.name === "uwWorkFromHome" && ans[q.name] === "Yes" && (
               <div>
