@@ -44,6 +44,11 @@ export default function QuotePage() {
     e.preventDefault();
     if (formData["bot-field"]) return;
     const form = e.currentTarget;
+    if (!form.reportValidity()) {
+      setError("");
+      setProblems([]);
+      return;
+    }
     // ACORD 130 extras are uncontrolled inputs: read them from the DOM; React state wins on any shared name.
     const domValues: Record<string, string> = {};
     new FormData(form).forEach((v, k) => {

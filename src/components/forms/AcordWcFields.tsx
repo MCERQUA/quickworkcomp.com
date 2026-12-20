@@ -70,17 +70,18 @@ export function AcordWcFields({ inputClass, labelClass, mutedTextClass = "text-m
   );
 
   const radioWrap = `inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border ${borderClass} px-4 py-2 text-sm font-semibold`;
-  const yesNo = (name: string, label: string, gated = true) => (
+  const yesNo = (name: string, label: string, gated = true, required = true) => (
     <fieldset key={name} className="space-y-2">
       <legend className={labelClass}>{label}</legend>
       <div className="flex flex-wrap gap-3" role="radiogroup" aria-label={label}>
         {["Yes", "No"].map((o) => (
           <label key={o} className={radioWrap}>
-            <input type="radio" name={name} value={o} checked={ans[name] === o} onChange={() => setYN(name, o)} className="h-5 w-5 accent-current" />
+            <input type="radio" name={name} value={o} checked={ans[name] === o} onChange={() => setYN(name, o)} required={required} className="h-5 w-5 accent-current" />
             {o}
           </label>
         ))}
       </div>
+      {!required && <p className="text-xs text-mocha">Please answer Yes or No.</p>}
       {gated && ans[name] === "Yes" && (
         <div>
           <label htmlFor={`acord-${explanationName(name)}`} className={labelClass}>Please explain (short answer)</label>
@@ -133,7 +134,7 @@ export function AcordWcFields({ inputClass, labelClass, mutedTextClass = "text-m
             ))}
           </>,
         )}
-        {COVERAGE_OPTIONS.map((q) => yesNo(q.name, q.label, false))}
+        {COVERAGE_OPTIONS.map((q) => yesNo(q.name, q.label, false, false))}
         <div>
           <label htmlFor={`acord-${COVERAGE_OTHER_DESCRIPTION.name}`} className={labelClass}>{COVERAGE_OTHER_DESCRIPTION.label}</label>
           <input id={`acord-${COVERAGE_OTHER_DESCRIPTION.name}`} name={COVERAGE_OTHER_DESCRIPTION.name} type="text" maxLength={COVERAGE_OTHER_DESCRIPTION.max} autoComplete="off" className={inputClass} />
