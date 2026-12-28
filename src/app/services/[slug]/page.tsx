@@ -99,7 +99,7 @@ export default async function ServiceDetailPage({ params }: Props) {
 
               <FadeIn direction="left" className="lg:col-span-5">
                 <div className="rounded-t-[10rem] rounded-b-3xl overflow-hidden border-4 border-white shadow-warm-lg">
-                  <img src={`/images/${slug}.jpg`} alt={`${service.title} — ${COPY.serviceDetail.imageAltSuffix}`} className="w-full h-[300px] md:h-[360px] object-cover" loading="lazy" />
+                  <img src={slug === "certificate-of-insurance" ? "/images/hero.jpg" : `/images/${slug}.jpg`} alt={slug === "certificate-of-insurance" ? "Contractor in a yellow hard hat checking his phone on a job site" : `${service.title} — ${COPY.serviceDetail.imageAltSuffix}`} className="w-full h-[300px] md:h-[360px] object-cover" loading="lazy" />
                 </div>
               </FadeIn>
             </div>
