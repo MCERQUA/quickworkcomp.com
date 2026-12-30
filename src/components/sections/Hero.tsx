@@ -12,7 +12,7 @@ export function Hero() {
   const item = prefersReduced ? {} : { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 } };
 
   return (
-    <section className="relative overflow-hidden bg-warm-radial pt-32 pb-20 md:pt-40 md:pb-28">
+    <section className="motion-reduce:[&_[style*=opacity]]:!opacity-100 motion-reduce:[&_[style*=opacity]]:!transform-none relative overflow-hidden bg-warm-radial pt-32 pb-20 md:pt-40 md:pb-28">
       <div className="absolute top-24 inset-x-0 h-px horizon-band opacity-70" aria-hidden />
       <div className="absolute right-6 bottom-0 w-3 h-64 horizon-band opacity-30 hidden lg:block rounded-full" aria-hidden />
 
